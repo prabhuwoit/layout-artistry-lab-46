@@ -130,3 +130,13 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  /* Retro terminal-like text used for coordinates */
+  .retro-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: 0 0 6px hsl(var(--sidebar-primary) / 0.35), 0 0 12px hsl(var(--sidebar-primary) / 0.2);
+  }
+}

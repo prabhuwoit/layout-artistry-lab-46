@@ -20,6 +20,14 @@ export default function ControlPanel({ vessels, onLocate }: { vessels: ResultIte
   const [fileName, setFileName] = useState<string>("");
   const triggerUpload = () => inputRef.current?.click();
 
+  const formatCoord = (lat: number, lon: number) => {
+    const ns = lat >= 0 ? "N" : "S";
+    const ew = lon >= 0 ? "E" : "W";
+    const alat = Math.abs(lat).toFixed(5);
+    const alon = Math.abs(lon).toFixed(5);
+    return `LAT ${alat}°${ns}  LON ${alon}°${ew}`;
+  };
+
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -77,8 +85,8 @@ export default function ControlPanel({ vessels, onLocate }: { vessels: ResultIte
               <li key={r.id} className="flex items-center justify-between rounded-md border border-sidebar-border px-3 py-2">
                 <div>
                   <span className="text-sm">{r.name}</span>
-                  <div className="mt-1 text-xs text-muted-foreground font-mono">
-                    {r.lat.toFixed(5)}, {r.lon.toFixed(5)}
+                  <div className="mt-1 text-xs retro-text text-sidebar-foreground/90">
+                    {formatCoord(r.lat, r.lon)}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">

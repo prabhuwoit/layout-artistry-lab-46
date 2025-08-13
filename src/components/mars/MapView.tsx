@@ -15,6 +15,14 @@ export default function MapView({ vessels, selectedId }: Props) {
   const markersRef = useRef<Record<string, mapboxgl.Marker>>({});
   const [token, setToken] = useState<string>(() => localStorage.getItem("mapbox_token") || "");
 
+  const formatCoord = (lat: number, lon: number) => {
+    const ns = lat >= 0 ? "N" : "S";
+    const ew = lon >= 0 ? "E" : "W";
+    const alat = Math.abs(lat).toFixed(5);
+    const alon = Math.abs(lon).toFixed(5);
+    return `LAT ${alat}°${ns}  LON ${alon}°${ew}`;
+  };
+
   useEffect(() => {
     if (!token) return;
     if (!containerRef.current) return;
@@ -64,11 +72,12 @@ export default function MapView({ vessels, selectedId }: Props) {
 
       const el = document.createElement("div");
       el.className = "group relative";
+      const coordText = formatCoord(v.lat, v.lon);
       el.innerHTML = `
-        <span class=\"absolute -translate-x-1/2 -translate-y-1/2 block h-3 w-3 rounded-full bg-[hsl(var(--primary))] shadow\" style=\"left:50%;top:50%\"></span>
-        ${selectedId === v.id ? '<span class=\"absolute -translate-x-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-[hsl(var(--primary))/0.25] animate-ping\" style=\"left:50%;top:50%\"></span>' : ''}
+        <span class="absolute -translate-x-1/2 -translate-y-1/2 block h-3 w-3 rounded-full bg-[hsl(var(--primary))] shadow" style="left:50%;top:50%"></span>
+        ${selectedId === v.id ? '<span class="absolute -translate-x-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-[hsl(var(--primary))/0.25] animate-ping" style="left:50%;top:50%"></span>' : ''}
+        ${selectedId === v.id ? '<div class="absolute left-1/2 top-[calc(50%+14px)] -translate-x-1/2 whitespace-nowrap rounded border border-sidebar-border bg-sidebar/80 px-2 py-1 text-[10px] text-sidebar-foreground retro-text shadow-sm">' + coordText + '</div>' : ''}
       `;
-
       const marker = new mapboxgl.Marker({ element: el, anchor: "center" })
         .setLngLat([v.lon, v.lat])
         .addTo(mapRef.current!);
