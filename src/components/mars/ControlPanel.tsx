@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Upload, PlayCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -22,6 +22,7 @@ export default function ControlPanel() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [fileName, setFileName] = useState<string>("");
   const [results, setResults] = useState<ResultItem[]>(initialResults);
+  const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({});
 
   const triggerUpload = () => inputRef.current?.click();
 
@@ -81,11 +82,11 @@ export default function ControlPanel() {
             {results.map((r) => (
               <li key={r.id} className="flex items-center justify-between rounded-md border border-sidebar-border px-3 py-2">
                 <span className="text-sm">{r.name}</span>
-                {r.status === "match" ? (
-                  <Badge variant="success">AIS</Badge>
-                ) : (
-                  <Badge variant="destructive">Dark</Badge>
-                )}
+                <Checkbox
+                  checked={!!selectedIds[r.id]}
+                  onCheckedChange={(v) => setSelectedIds((s) => ({ ...s, [r.id]: !!v }))}
+                  aria-label={`Select ${r.name}`}
+                />
               </li>
             ))}
           </ul>
