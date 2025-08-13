@@ -2,28 +2,22 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Upload, PlayCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Upload, PlayCircle, LocateFixed } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 interface ResultItem {
   id: string;
   name: string;
   status: "match" | "dark";
+  lat: number;
+  lon: number;
 }
 
-const initialResults: ResultItem[] = [
-  { id: "1", name: "Vessel 01 (AIS Match)", status: "match" },
-  { id: "2", name: "Vessel 02 (Dark)", status: "dark" },
-  { id: "3", name: "Vessel 03 (Dark)", status: "dark" },
-];
 
-export default function ControlPanel() {
+export default function ControlPanel({ vessels, onLocate }: { vessels: ResultItem[]; onLocate: (id: string) => void }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [fileName, setFileName] = useState<string>("");
-  const [results, setResults] = useState<ResultItem[]>(initialResults);
-  const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({});
-
   const triggerUpload = () => inputRef.current?.click();
 
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,7 +31,7 @@ export default function ControlPanel() {
     toast({ title: "Analyzing…", description: "Running detection on uploaded image" });
     // Simulate a tiny update for the demo
     setTimeout(() => {
-      setResults((r) => r);
+      
       toast({ title: "Analysis complete", description: "3 vessels detected" });
     }, 900);
   };
@@ -79,14 +73,24 @@ export default function ControlPanel() {
           <div className="text-sm text-muted-foreground">— Results —</div>
 
           <ul className="space-y-2">
-            {results.map((r) => (
+            {vessels.map((r) => (
               <li key={r.id} className="flex items-center justify-between rounded-md border border-sidebar-border px-3 py-2">
-                <span className="text-sm">{r.name}</span>
-                <Checkbox
-                  checked={!!selectedIds[r.id]}
-                  onCheckedChange={(v) => setSelectedIds((s) => ({ ...s, [r.id]: !!v }))}
-                  aria-label={`Select ${r.name}`}
-                />
+                <div>
+                  <span className="text-sm">{r.name}</span>
+                  <div className="mt-1 text-xs text-muted-foreground font-mono">
+                    {r.lat.toFixed(5)}, {r.lon.toFixed(5)}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {r.status === "match" ? (
+                    <Badge variant="success">AIS</Badge>
+                  ) : (
+                    <Badge variant="destructive">Dark</Badge>
+                  )}
+                  <Button variant="soft" size="icon" onClick={() => onLocate(r.id)} aria-label={`Locate ${r.name}`}>
+                    <LocateFixed className="h-4 w-4" />
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
