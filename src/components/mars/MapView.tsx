@@ -102,24 +102,6 @@ export default function MapView({ vessels, selectedId }: Props) {
 
   return (
     <section aria-label="Map View" className="relative h-full w-full">
-      {!token && (
-        <div className="absolute z-10 left-4 top-4 max-w-sm rounded-md border border-sidebar-border bg-sidebar p-3">
-          <p className="text-xs text-muted-foreground">
-            Enter your Mapbox public token to enable the radar map. Get a token from mapbox.com (Tokens).
-          </p>
-          <form onSubmit={handleSaveToken} className="mt-2 flex gap-2">
-            <input
-              name="token"
-              placeholder="pk.eyJ..."
-              className="flex-1 rounded-md border border-sidebar-border bg-background px-2 py-1 text-xs"
-              aria-label="Mapbox public token"
-            />
-            <button type="submit" className="rounded-md border border-sidebar-border bg-background px-2 text-xs">
-              Save
-            </button>
-          </form>
-        </div>
-      )}
       <div ref={containerRef} className="absolute inset-0 rounded-lg border border-dashed border-sidebar-border/80" />
     </section>
   );
